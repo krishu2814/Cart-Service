@@ -8,4 +8,5 @@ module.exports = {
   INVENTORY_SERVICE_URL: process.env.INVENTORY_SERVICE_URL || 'http://localhost:5016',
   RABBITMQ_URL: process.env.RABBITMQ_URL,
   EXCHANGE_NAME: process.env.EXCHANGE_NAME || 'ecommerce_events',
+  ALLOW_CLIENT_ITEM_FALLBACK: process.env.ALLOW_CLIENT_ITEM_FALLBACK === 'true',
 };

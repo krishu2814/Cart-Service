@@ -1,6 +1,10 @@
 const CartRepository = require('../repository/cart-repository');
 const axios = require('axios');
-const { PRODUCT_SERVICE_URL, INVENTORY_SERVICE_URL } = require('../config/serverConfig');
+const {
+  PRODUCT_SERVICE_URL,
+  INVENTORY_SERVICE_URL,
+  ALLOW_CLIENT_ITEM_FALLBACK,
+} = require('../config/serverConfig');
 
 class CartService {
     constructor() {
@@ -65,7 +69,7 @@ class CartService {
         try {
             productData = await this.getProductDetails(product.productId, token);
         } catch (error) {
-            if (product.name && typeof product.price === 'number') {
+            if (ALLOW_CLIENT_ITEM_FALLBACK && product.name && typeof product.price === 'number' && product.price >= 0) {
                 productData = {
                     name: product.name,
                     price: product.price,
@@ -76,7 +80,7 @@ class CartService {
             }
         }
         if (!productData) {
-            if (product.name && typeof product.price === 'number') {
+            if (ALLOW_CLIENT_ITEM_FALLBACK && product.name && typeof product.price === 'number' && product.price >= 0) {
                 productData = {
                     name: product.name,
                     price: product.price,
@@ -85,6 +89,9 @@ class CartService {
             } else {
                 throw new Error('Product does not exist');
             }
+        }
+        if (typeof productData.price !== 'number' || productData.price < 0) {
+            throw new Error('Invalid product price');
         }
 
         // Check existing cart
