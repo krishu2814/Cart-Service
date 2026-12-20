@@ -20,9 +20,9 @@ app.use(require('./middleware/error-handler'));
 
 const setUpAndStartServer = async () => {
 
+    await connectDB();
     await connectRabbitMQ();
     await cartConsumer();
-    await connectDB();
 
     app.listen(PORT, () => {
         console.log(`Server is running on port ${PORT}`);

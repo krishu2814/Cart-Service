@@ -63,4 +63,21 @@ const isAuthenticUser = (req, res, next) => {
     }
 };
 
+const requireRole = (...allowedRoles) => {
+    return (req, res, next) => {
+        const userRole = req.user?.role;
+        if (!userRole || !allowedRoles.includes(userRole)) {
+            return res.status(403).json({
+                success: false,
+                message: 'Forbidden: insufficient permissions',
+                errorCode: 'FORBIDDEN',
+                data: {}
+            });
+        }
+        return next();
+    };
+};
+
 module.exports = isAuthenticUser;
+module.exports.isAuthenticUser = isAuthenticUser;
+module.exports.requireRole = requireRole;
